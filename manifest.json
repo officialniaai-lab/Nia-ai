@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "NIA - Your AI Assistant",
+  "short_name": "NIA",
+  "description": "Your personal AI assistant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#100b1c",
+  "background_color": "#100b1c",
+  "icons": [
+    {
+      "src": "./nia-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100b1c">
+<link rel="icon" type="image/svg+xml" href="./nia-logo.svg">
+<title>NIA - Your AI Assistant</title>
+<style>
+:root{
+--bg:#0c0914;--panel:#1c142b;--glass:rgba(255,255,255,.06);
+--border:rgba(255,255,255,.13);--accent:#a56bff;
+--text:#faf7ff;--muted:#a69bb8;--blur:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#39205b,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,Arial;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit}
+button{color:inherit;cursor:pointer}
+.app{height:100dvh;max-width:900px;margin:auto;display:flex;flex-direction:column}
+header{height:65px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #ffffff12;background:#100b1cdd;backdrop-filter:blur(20px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),#54269b);font-size:22px;font-weight:800}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:1px}
+.brand-sub{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:8px}
+.icon{width:41px;height:41px;border-radius:14px;border:1px solid var(--border);background:var(--glass);display:grid;place-items:center;font-size:20px}
+.chat{flex:1;overflow-y:auto;padding:20px 15px;scroll-behavior:smooth}
+.welcome{text-align:center;padding:45px 10px 20px}
+.orb{width:85px;height:85px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:radial-gradient(circle at 35% 25%,#e4caff,var(--accent) 45%,#37116c 85%);box-shadow:0 0 35px color-mix(in srgb,var(--accent),transparent 35%);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+.welcome h1{font-size:27px;margin:0 0 8px}
+.welcome p{font-size:14px;color:var(--muted)}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:500px;margin:25px auto}
+.suggestion{text-align:left;padding:14px;border-radius:17px;border:1px solid var(--border);background:var(--glass);font-size:13px}
+.suggestion small{display:block;color:var(--muted);margin-top:5px}
+.message{display:flex;gap:9px;margin:15px 0;align-items:flex-start}
+.message.user{justify-content:flex-end}
+.avatar{flex-shrink:0;width:30px;height:30px;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,var(--accent),#54269b);display:grid;place-items:center;font-weight:bold}
+.bubble{max-width:84%;padding:12px 15px;border-radius:18px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot .bubble{background:var(--glass);border:1px solid var(--border);border-top-left-radius:5px}
+.user .bubble{background:linear-gradient(135deg,var(--accent),#53309a);border-top-right-radius:5px}
+.composer-wrap{padding:8px 13px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#100b1c 24%)}
+.preview{display:flex;gap:7px;overflow:auto;padding:5px}
+.chip{font-size:11px;background:#ffffff12;border:1px solid var(--border);padding:7px 10px;border-radius:12px;white-space:nowrap}
+.composer{display:flex;align-items:flex-end;gap:7px;padding:9px;border:1px solid color-mix(in srgb,var(--accent),transparent 35%);border-radius:23px;background:rgba(32,23,48,.96);backdrop-filter:blur(20px)}
+textarea{flex:1;min-width:0;max-height:120px;resize:none;border:0;outline:0;background:transparent;color:white;padding:11px 5px;font-size:14px}
+textarea::placeholder{color:#9388a4}
+.send{width:43px;height:43px;border:0;border-radius:15px;background:var(--accent);font-size:19px}
+.note{text-align:center;color:#81778e;font-size:10px;padding-top:7px}
+.overlay{position:fixed;inset:0;background:#0009;z-index:10;opacity:0;visibility:hidden;transition:.25s}
+.overlay.show{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:11;top:0;bottom:0;left:0;width:min(320px,88vw);padding:18px;background:rgba(23,16,36,.98);border-right:1px solid var(--border);backdrop-filter:blur(25px);transform:translateX(-105%);transition:.3s;display:flex;flex-direction:column;overflow:auto}
+.drawer.show{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}
+.menu-item{width:100%;padding:13px;margin:3px 0;border:1px solid transparent;border-radius:14px;background:transparent;text-align:left;font-size:14px}
+.menu-item:active,.menu-item:hover{background:#ffffff0c;border-color:var(--border)}
+.drawer-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.modal{position:fixed;z-index:20;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#000b;backdrop-filter:blur(9px)}
+.modal.show{display:flex}
+.modal-card{width:100%;max-width:460px;max-height:90dvh;overflow:auto;border:1px solid var(--border);border-radius:24px;background:#1c142b;padding:18px;box-shadow:0 20px 80px #0008}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h2{font-size:19px;margin:0}
+.close{border:0;background:#ffffff12;border-radius:10px;width:35px;height:35px;font-size:19px}
+.setting-row{padding:12px 0;border-bottom:1px solid #ffffff12;font-size:14px}
+.setting-row small{display:block;color:var(--muted);margin-top:4px}
+.setting-row select,.setting-row input[type=range]{width:100%;margin-top:9px}
+.setting-row select{padding:10px;background:#2b203b;color:white;border:1px solid var(--border);border-radius:10px}
+.secondary{border:1px solid var(--border);background:#ffffff0b;border-radius:13px;padding:11px}
+.primary{border:0;border-radius:13px;padding:12px 17px;background:var(--accent);font-weight:650}
+.full{width:100%;margin-top:12px}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.color-choice{border:1px solid var(--border);background:#ffffff09;border-radius:12px;padding:8px;font-size:11px}
+.color-dot{height:30px;border-radius:9px;margin-bottom:5px}
+.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}
+.profile-pic{width:85px;height:85px;border-radius:50%;object-fit:cover;background:#39265b;border:2px solid var(--accent)}
+.profile-center{text-align:center;padding:12px}
+.field{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;background:#ffffff0b;color:white;margin-top:8px}
+.history-item{padding:12px;border:1px solid var(--border);border-radius:13px;margin:8px 0;background:#ffffff08}
+.history-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.history-actions{display:flex;gap:6px;margin-top:9px}
+.history-actions button{font-size:11px;padding:7px 9px}
+.editor-img{width:100%;max-height:230px;object-fit:contain;border-radius:14px;background:#080610}
+.editor-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.editor-controls label{font-size:11px;color:var(--muted)}
+.editor-controls input{width:100%;display:block;margin-top:7px}
+.hidden{display:none!important}
+@media(min-width:650px){.chat{padding:25px 35px}.welcome{padding-top:70px}.composer-wrap{padding-left:35px;padding-right:35px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">
+  <svg width="46" height="46" viewBox="0 0 100 100"
+xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="niaGradient" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0%" stop-color="#e5c7ff"/>
+   <stop offset="50%" stop-color="#a56bff"/>
+   <stop offset="100%" stop-color="#54269b"/>
+  </linearGradient>
+ </defs>
+ <rect width="100" height="100" rx="27" fill="#211333"/>
+ <circle cx="50" cy="50" r="38" fill="none"
+ stroke="url(#niaGradient)" stroke-width="2"/>
+ <path d="M29 72V28L71 72V28"
+ fill="none" stroke="url(#niaGradient)"
+ stroke-width="10" stroke-linecap="round"
+ stroke-linejoin="round"/>
+ <circle cx="76" cy="22" r="5" fill="#e5c7ff"/>
+  </svg>
+  <div><div class="brand-name">NIA</div><div class="brand-sub">Your AI Assistant</div></div>
+ </div>
+ <div class="actions">
+  <button class="icon" id="newChat" title="New Chat">＋</button>
+  <button class="icon" id="menuBtn" title="Menu">⋮</button>
+ </div>
+</header>
+<main class="chat" id="chat">
+ <div class="welcome" id="welcome">
+  <div class="orb">✦</div>
+  <h1 id="welcomeTitle">Hey, I'm NIA 💜</h1>
+  <p id="welcomeText">Your personal AI assistant. What can I help you with?</p>
+  <div class="suggestions">
+   <button class="suggestion" data-prompt="Tell me something interesting">✦ Explore something<small>Discover new ideas</small></button>
+   <button class="suggestion" data-prompt="Help me with my daily tasks">◷ Daily help<small>Plan your day</small></button>
+   <button class="suggestion" data-prompt="Give me creative ideas">✧ Creative ideas<small>Let's create something</small></button>
+   <button class="suggestion" data-prompt="Teach me something new">⌘ Learn something<small>Grow your knowledge</small></button>
+  </div>
+ </div>
+ <div id="messages"></div>
+</main>
+<div class="composer-wrap">
+ <div class="preview hidden" id="attachPreview"></div>
+ <div class="composer">
+  <button class="icon" id="plusBtn">＋</button>
+  <textarea id="messageInput" rows="1" placeholder="Message NIA..."></textarea>
+  <button class="icon" id="micBtn">🎙</button>
+  <button class="send" id="sendBtn">➤</button>
+ </div>
+ <div class="note">NIA can make mistakes. Check important information.</div>
+</div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+ <div class="drawer-head"><b style="font-size:20px">✦ NIA Menu</b><button class="close" id="closeMenu">×</button></div>
+ <button class="menu-item" id="historyBtn">🕘 Chat History</button>
+ <button class="menu-item" data-open="settings">⚙️ Settings</button>
+ <button class="menu-item" data-open="customize">🎨 Customize</button>
+ <button class="menu-item" data-open="about">✦ About NIA</button>
+ <div class="drawer-bottom">
+  <button class="menu-item" data-open="profile">👤 Profile & Account</button>
+  <div class="brand-sub" style="padding:10px">NIA • Version 1.0</div>
+ </div>
+</aside>
+
+<div class="modal" id="attachModal"><div class="modal-card">
+ <div class="modal-head"><h2>Add to NIA</h2><button class="close" data-close="attachModal">×</button></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+ <button class="secondary" id="photoPick">🖼️<br>Photo</button>
+ <button class="secondary" id="videoPick">🎬<br>Video</button>
+ <button class="secondary" id="filePick">📄<br>File</button>
+ </div>
+ <p class="status">Photo Studio works locally. Attachments are not uploaded to the AI server yet.</p>
+</div></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="videoInput" accept="video/*" hidden>
+<input type="file" id="fileInput" hidden>
+
+<div class="modal" id="editorModal"><div class="modal-card">
+ <div class="modal-head"><h2>🎨 Photo Studio</h2><button class="close" data-close="editorModal">×</button></div>
+ <img id="editorImage" class="editor-img" alt="Photo preview">
+ <div class="editor-controls">
+  <label>Brightness<input type="range" id="brightness" min="0" max="200" value="100"></label>
+  <label>Contrast<input type="range" id="contrast" min="0" max="200" value="100"></label>
+  <label>Saturation<input type="range" id="saturation" min="0" max="200" value="100"></label>
+  <label>Warmth<input type="range" id="warmth" min="-50" max="50" value="0"></label>
+ </div>
+ <div class="colors">
+  <button class="secondary" data-filter="original">Original</button>
+  <button class="secondary" data-filter="cinematic">Cinema</button>
+  <button class="secondary" data-filter="warm">Warm</button>
+  <button class="secondary" data-filter="cool">Cool</button>
+ </div>
+ <button class="secondary full" id="resetEdit">Reset</button>
+ <button class="primary full" id="saveEdit">Save Photo</button>
+ <div class="status" id="editStatus"></div>
+ <canvas id="editCanvas" class="hidden"></canvas>
+</div></div>
+
+<div class="modal" id="generalModal"><div class="modal-card">
+ <div class="modal-head"><h2 id="generalTitle">NIA</h2><button class="close" data-close="generalModal">×</button></div>
+ <div id="generalContent"></div>
+</div></div>
+
+<script src="./brain.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const chat=$("chat"),messages=$("messages"),input=$("messageInput"),welcome=$("welcome");
+const STORE="nia_chats_v2",PROFILE="nia_profile_v1",PREFS="nia_prefs_v1";
+let chats=load(STORE,[]),profile=load(PROFILE,{name:"Guest",photo:""}),prefs=load(PREFS,{color:"#a56bff",theme:"dark",language:"auto",voice:true,speed:1,pitch:1.05,font:14,blur:20,animations:true,enterSend:true,timestamps:true});
+let history=[],currentChatId=null,attachments=[],busy=false,recognition=null,originalImage=null,imageURL="";
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Storage full. Kuch purani chats delete karo.")}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showModal(id){$(id).classList.add("show")}
+function hideModal(id){$(id).classList.remove("show")}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hideModal(b.dataset.close));
+function closeDrawer(){$("drawer").classList.remove("show");$("overlay").classList.remove("show")}
+function openDrawer(){$("drawer").classList.add("show");$("overlay").classList.add("show")}
+$("menuBtn").onclick=openDrawer;$("closeMenu").onclick=closeDrawer;$("overlay").onclick=closeDrawer;
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{closeDrawer();openPage(b.dataset.open)});
+let touchStartX=0;
+document.addEventListener("touchstart",e=>touchStartX=e.changedTouches[0].screenX,{passive:true});
+document.addEventListener("touchend",e=>{let d=e.changedTouches[0].screenX-touchStartX;if(d>100&&touchStartX<45)openDrawer();if(d< -100)closeDrawer()},{passive:true});
+
+function applyPrefs(){
+ document.documentElement.style.setProperty("--accent",prefs.color);
+ document.documentElement.style.setProperty("--blur",prefs.blur+"px");
+ document.documentElement.style.setProperty("--bg",prefs.theme==="light"?"#eeeaf5":"#0c0914");
+ document.documentElement.style.setProperty("--text",prefs.theme==="light"?"#20172b":"#faf7ff");
+ document.documentElement.style.setProperty("--muted",prefs.theme==="light"?"#665d70":"#a69bb8");
+ document.documentElement.style.setProperty("--panel",prefs.theme==="light"?"#ffffff":"#1c142b");
+ document.documentElement.style.setProperty("--glass",prefs.theme==="light"?"rgba(20,10,40,.07)":"rgba(255,255,255,.06)");
+ document.documentElement.style.setProperty("--border",prefs.theme==="light"?"rgba(30,10,50,.16)":"rgba(255,255,255,.13)");
+ document.querySelectorAll(".bubble").forEach(b=>b.style.fontSize=prefs.font+"px");
+}
+applyPrefs();
+
+function profileAvatar(){
+ if(profile.photo)return profile.photo;
+ return "";
+}
+function addMessage(text,who,stamp){
+ welcome.classList.add("hidden");
+ const row=document.createElement("div");row.className="message "+(who==="user"?"user":"bot");
+ if(who!=="user"){
+  const av=profileAvatar();
+  if(av){const img=document.createElement("img");img.className="avatar";img.src=av;row.appendChild(img)}
+  else{const av2=document.createElement("div");av2.className="avatar";av2.textContent="N";row.appendChild(av2)}
+ }
+ const wrap=document.createElement("div");
+ const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;bubble.style.fontSize=prefs.font+"px";wrap.appendChild(bubble);
+ if(prefs.timestamps){const time=document.createElement("div");time.style.cssText="font-size:10px;color:var(--muted);margin:4px 5px";time.textContent=new Date(stamp||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});wrap.appendChild(time)}
+ row.appendChild(wrap);messages.appendChild(row);scrollBottom();return bubble;
+}
+function scrollBottom(){chat.scrollTop=chat.scrollHeight}
+function saveCurrent(){
+ if(!currentChatId||!history.length)return;
+ const i=chats.findIndex(c=>c.id===currentChatId);
+ const first=history.find(x=>x.who==="user")?.text||"New Chat";
+ const item={id:currentChatId,title:first.slice(0,42)+(first.length>42?"…":""),updated:Date.now(),messages:history};
+ if(i>=0)chats[i]=item;else chats.unshift(item);
+ chats.sort((a,b)=>b.updated-a.updated);save(STORE,chats);
+}
+function renderHistory(){
+ const box=$("generalContent");box.innerHTML="";
+ if(!chats.length){box.textContent="Abhi koi saved chat nahi hai.";return}
+ const clear=document.createElement("button");clear.className="secondary full";clear.textContent="🗑 Clear All History";
+ clear.onclick=()=>{if(confirm("Saari chat history delete karni hai?")){chats=[];save(STORE,chats);renderHistory()}};box.appendChild(clear);
+ chats.forEach(c=>{
+  const item=document.createElement("div");item.className="history-item";
+  const title=document.createElement("div");title.className="history-title";title.textContent=c.title||"Chat";
+  const meta=document.createElement("div");meta.className="history-meta";meta.textContent=new Date(c.updated).toLocaleString();
+  const actions=document.createElement("div");actions.className="history-actions";
+  const open=document.createElement("button");open.className="primary";open.textContent="Open";open.onclick=()=>{openChat(c.id);hideModal("generalModal")};
+  const rename=document.createElement("button");rename.className="secondary";rename.textContent="Rename";rename.onclick=()=>{const n=prompt("Chat ka naya naam:",c.title);if(n?.trim()){c.title=n.trim();save(STORE,chats);renderHistory()}};
+  const del=document.createElement("button");del.className="secondary";del.textContent="Delete";del.onclick=()=>{if(confirm("Is chat ko delete karein?")){chats=chats.filter(x=>x.id!==c.id);save(STORE,chats);if(currentChatId===c.id)newChat();renderHistory()}};
+  actions.append(open,rename,del);item.append(title,meta,actions);box.appendChild(item);
+ });
+}
+function openChat(id){
+ const c=chats.find(x=>x.id===id);if(!c)return;
+ currentChatId=c.id;history=JSON.parse(JSON.stringify(c.messages||[]));messages.innerHTML="";
+ welcome.classList.toggle("hidden",history.length>0);
+ history.forEach(m=>addMessage(m.text,m.who,m.time));
+ closeDrawer();scrollBottom();
+}
+function newChat(){
+ saveCurrent();history=[];currentChatId=null;messages.innerHTML="";welcome.classList.remove("hidden");input.value="";attachments=[];$("attachPreview").innerHTML="";$("attachPreview").classList.add("hidden");closeDrawer();
+}
+$("newChat").onclick=newChat;
+$("historyBtn").onclick=()=>{closeDrawer();$("generalTitle").textContent="🕘 Chat History";renderHistory();showModal("generalModal")};
+
+function setBusy(v){busy=v;$("sendBtn").disabled=v;$("sendBtn").style.opacity=v?".5":"1"}
+async function sendMessage(){
+ const text=input.value.trim();if(!text||busy)return;
+ if(!window.NIABrain||typeof window.NIABrain.reply!=="function"){addMessage("NIA Brain load nahi hua. brain.js check karo.","bot");return}
+ if(!currentChatId)currentChatId=uid();
+ const userTime=Date.now();history.push({who:"user",text,time:userTime});addMessage(text,"user",userTime);
+ input.value="";input.style.height="auto";
+ if(attachments.length){addMessage("Selected files: "+attachments.map(a=>a.name).join(", ")+". Ye files abhi AI server par upload nahi hui hain.","bot");attachments=[];$("attachPreview").innerHTML="";$("attachPreview").classList.add("hidden")}
+ saveCurrent();setBusy(true);const loading=addMessage("NIA is thinking...","bot");
+ try{
+  const language=prefs.language==="auto"?"auto-detect the user's language and reply in the same language":prefs.language;
+  const answer=await window.NIABrain.reply(text,{history:history,language:language,profile:profile.name});
+  const result=String(answer||"Mujhe response nahi mila.");
+  loading.textContent=result;history.push({who:"assistant",text:result,time:Date.now()});saveCurrent();
+  if(prefs.voice)speak(result);
+ }catch(e){loading.textContent="NIA ERROR: "+(e.message||"Unknown error")}
+ finally{setBusy(false);scrollBottom()}
+}
+$("sendBtn").onclick=sendMessage;
+input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&prefs.enterSend){e.preventDefault();sendMessage()}};
+input.oninput=()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px"};
+document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;sendMessage()});
+
+function speak(text){
+ if(!("speechSynthesis"in window))return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
+ u.lang=prefs.language==="Hindi"?"hi-IN":prefs.language==="English"?"en-IN":"hi-IN";
+ u.rate=+prefs.speed;u.pitch=+prefs.pitch;
+ const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang===u.lang)||vs.find(x=>x.lang.startsWith("en-IN"));if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+$("micBtn").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice input is supported only in compatible browsers. Chrome try karo.");return}
+ if(recognition){recognition.stop();recognition=null;$("micBtn").textContent="🎙";return}
+ recognition=new SR();recognition.lang=prefs.language==="English"?"en-IN":"hi-IN";recognition.interimResults=false;
+ $("micBtn").textContent="⏹";
+ recognition.onresult=e=>{input.value=e.results[0][0].transcript;input.dispatchEvent(new Event("input"));sendMessage()};
+ recognition.onerror=()=>{ $("micBtn").textContent="🎙";recognition=null };
+ recognition.onend=()=>{$("micBtn").textContent="🎙";recognition=null};
+ recognition.start();
+};
+
+// Attachments and Photo Studio
+function addAttachment(file,type){
+ if(!file)return;attachments.push({name:file.name,type});
+ const chip=document.createElement("div");chip.className="chip";chip.textContent=(type==="photo"?"🖼️ ":type==="video"?"🎬 ":"📄 ")+file.name;$("attachPreview").appendChild(chip);$("attachPreview").classList.remove("hidden");
+}
+$("plusBtn").onclick=()=>showModal("attachModal");
+$("photoPick").onclick=()=>{hideModal("attachModal");$("photoInput").click()};
+$("videoPick").onclick=()=>{hideModal("attachModal");$("videoInput").click()};
+$("filePick").onclick=()=>{hideModal("attachModal");$("fileInput").click()};
+$("photoInput").onchange=e=>{const f=e.target.files[0];if(f){addAttachment(f,"photo");openEditor(f)}e.target.value=""};
+$("videoInput").onchange=e=>{if(e.target.files[0])addAttachment(e.target.files[0],"video");e.target.value=""};
+$("fileInput").onchange=e=>{if(e.target.files[0])addAttachment(e.target.files[0],"file");e.target.value=""};
+
+const canvas=$("editCanvas"),ctx=canvas.getContext("2d");
+function openEditor(file){
+ if(imageURL)URL.revokeObjectURL(imageURL);imageURL=URL.createObjectURL(file);originalImage=new Image();
+ originalImage.onload=()=>{resetEditor();showModal("editorModal")};originalImage.onerror=()=>alert("Photo open nahi ho paayi");originalImage.src=imageURL;
+}
+function renderEditor(){
+ if(!originalImage)return;
+ const scale=Math.min(1,1800/Math.max(originalImage.width,originalImage.height));
+ canvas.width=Math.round(originalImage.width*scale);canvas.height=Math.round(originalImage.height*scale);
+ ctx.filter=`brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;
+ ctx.drawImage(originalImage,0,0,canvas.width,canvas.height);ctx.filter="none";
+ const w=+$("warmth").value;
+ if(w){const d=ctx.getImageData(0,0,canvas.width,canvas.height),p=d.data;for(let i=0;i<p.length;i+=4){p[i]=Math.min(255,Math.max(0,p[i]+w*.5));p[i+2]=Math.min(255,Math.max(0,p[i+2]-w*.5))}ctx.putImageData(d,0,0)}
+ $("editorImage").src=canvas.toDataURL("image/jpeg",.9);
+}
+function resetEditor(){["brightness","contrast","saturation"].forEach(x=>$(x).value=100);$("warmth").value=0;renderEditor()}
+document.querySelectorAll("#editorModal input[type=range]").forEach(x=>x.oninput=renderEditor);
+$("resetEdit").onclick=resetEditor;
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{
+ resetEditor();const f=b.dataset.filter;
+ if(f==="cinematic"){$("contrast").value=120;$("saturation").value=85;$("brightness").value=96}
+ if(f==="warm"){$("warmth").value=25;$("saturation").value=115}
+ if(f==="cool"){$("warmth").value=-25;$("contrast").value=110}
+ renderEditor();
+});
+$("saveEdit").onclick=()=>{if(!canvas.width)return;canvas.toBlob(blob=>{if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="NIA-Edited-Photo.jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);$("editStatus").textContent="Photo saved! 💜"},"image/jpeg",.94)};
+
+// Profile
+function openProfile(){
+ $("generalTitle").textContent="👤 Profile";
+ $("generalContent").innerHTML=`
+ <div class="profile-center">
+ <img id="profilePreview" class="profile-pic" alt="Profile photo">
+ <div style="margin-top:10px"><button class="secondary" id="changeProfilePhoto">📷 Change Photo</button>
+ <button class="secondary" id="removeProfilePhoto">Remove</button></div>
+ </div>
+ <label class="setting-row">Your Name<input class="field" id="profileName" maxlength="40" placeholder="Enter your name"></label>
+ <button class="primary full" id="saveProfile">Save Profile</button>
+ <button class="secondary full" id="gmailLogin">Continue with Gmail (Coming Soon)</button>
+ <button class="secondary full" id="mobileLogin">Mobile Login (Coming Soon)</button>
+ <div class="status">Guest mode is active. Login is not connected yet.</div>`;
+ $("profileName").value=profile.name||"Guest";$("profilePreview").src=profile.photo||"";
+ $("changeProfilePhoto").onclick=()=>$("profileFile").click();
+ $("removeProfilePhoto").onclick=()=>{profile.photo="";$("profilePreview").src=""};
+ $("saveProfile").onclick=()=>{profile.name=$("profileName").value.trim()||"Guest";save(PROFILE,profile);hideModal("generalModal");alert("Profile saved!")};
+ const f=document.createElement("input");f.type="file";f.accept="image/*";f.id="profileFile";f.hidden=true;$("generalContent").appendChild(f);
+ f.onchange=()=>{const file=f.files[0];if(!file)return;const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement("canvas"),cx=c.getContext("2d");c.width=256;c.height=256;cx.drawImage(img,0,0,256,256);profile.photo=c.toDataURL("image/jpeg",.78);$("profilePreview").src=profile.photo;URL.revokeObjectURL(url)};img.src=url};
+ showModal("generalModal");
+}
+
+// Settings and customization
+function openPage(page){
+ if(page==="profile"){openProfile();return}
+ const box=$("generalContent");
+ if(page==="about"){
+  $("generalTitle").textContent="✦ About NIA";
+  box.innerHTML=`<h2>NIA – Your AI Assistant</h2><p>Your personal AI assistant for conversations, creativity and daily help.</p><div class="setting-row">Founder & Owner<small>Sourabh Vishwakarma</small></div><div class="setting-row">Company<small>NUS</small></div><div class="setting-row">Version<small>1.0</small></div><div class="setting-row">Features<small>AI Chat • Voice • Photo Studio • Chat History • Personalization</small></div>`;
+ }
+ if(page==="settings"){
+  $("generalTitle").textContent="⚙️ Settings";
+  box.innerHTML=`
+  <div class="setting-row">Voice replies <small>Speak NIA's answers aloud</small><select id="voicePref"><option value="true">ON</option><option value="false">OFF</option></select></div>
+  <div class="setting-row">App language <small>Auto Detect follows the language you type. AI language response also depends on brain/server support.</small><select id="languagePref"><option value="auto">Auto Detect</option><option>Hindi</option><option>English</option><option>Hinglish</option></select></div>
+  <div class="setting-row">Voice speed<input id="speedPref" type="range" min=".7" max="1.4" step=".1" value="${prefs.speed}"></div>
+  <div class="setting-row">Voice pitch<input id="pitchPref" type="range" min=".7" max="1.4" step=".05" value="${prefs.pitch}"></div>
+  <div class="setting-row">Enter to send<select id="enterPref"><option value="true">ON</option><option value="false">OFF</option></select></div>
+  <div class="setting-row">Message timestamps<select id="timePref"><option value="true">ON</option><option value="false">OFF</option></select></div>
+  <button class="primary full" id="saveSettings">Save Settings</button>`;
+  $("voicePref").value=String(prefs.voice);$("languagePref").value=prefs.language;$("enterPref").value=String(prefs.enterSend);$("timePref").value=String(prefs.timestamps);
+  $("saveSettings").onclick=()=>{prefs.voice=$("voicePref").value==="true";prefs.language=$("languagePref").value;prefs.speed=+$("speedPref").value;prefs.pitch=+$("pitchPref").value;prefs.enterSend=$("enterPref").value==="true";prefs.timestamps=$("timePref").value==="true";save(PREFS,prefs);hideModal("generalModal");alert("Settings saved!")};
+ }
+ if(page==="customize"){
+  $("generalTitle").textContent="🎨 Customize NIA";
+  const palette=[["Purple","#a56bff"],["Blue","#2585ff"],["Pink","#ff4f91"],["Green","#16c79a"],["Orange","#ff9d32"],["Gold","#e5c34b"],["Cyan","#20c5d8"],["Red","#f04d4d"],["White","#eeeeee"],["Grey","#777777"],["Lavender","#9b8cff"],["Magenta","#e879f9"]];
+  box.innerHTML=`
+  <div class="setting-row">App Colour <small>Choose your favourite accent colour</small><div class="colors" id="palette"></div></div>
+  <div class="setting-row">Theme<select id="themePref"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+  <div class="setting-row">Font Size<input id="fontPref" type="range" min="12" max="20" value="${prefs.font}"></div>
+  <div class="setting-row">Glass Blur<input id="blurPref" type="range" min="0" max="35" value="${prefs.blur}"></div>
+  <div class="setting-row">Animations<select id="animPref"><option value="true">ON</option><option value="false">OFF</option></select></div>
+  <div class="setting-row">Chat bubble style<small>Adjust text size and glass appearance</small></div>
+  <button class="primary full" id="saveCustomize">Save Customization</button>`;
+  $("themePref").value=prefs.theme;$("animPref").value=String(prefs.animations);
+  palette.forEach(([name,color])=>{const b=document.createElement("button");b.className="color-choice";const dot=document.createElement("div");dot.className="color-dot";dot.style.background=color;const t=document.createElement("span");t.textContent=name;b.append(dot,t);b.onclick=()=>{prefs.color=color;applyPrefs();document.querySelectorAll(".color-choice").forEach(x=>x.style.outline="");b.style.outline="2px solid white"};$("palette").appendChild(b)});
+  $("saveCustomize").onclick=()=>{prefs.theme=$("themePref").value;prefs.font=+$("fontPref").value;prefs.blur=+$("blurPref").value;prefs.animations=$("animPref").value==="true";applyPrefs();save(PREFS,prefs);hideModal("generalModal");alert("Customization saved!")};
+ }
+ showModal("generalModal");
+}
+
+// Start up
+if(chats.length) {
+ // Keep previous chats in history; do not automatically open one.
+}
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(console.error);
+  });
+}
+</script>
+
+</body>
+</html>
