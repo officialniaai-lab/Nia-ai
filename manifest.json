@@ -3,7 +3,7 @@
   "id": "./",
   "name": "NIA - Your AI Assistant",
   "short_name": "NIA",
-  "description": "Your personal AI assistant",
+  "description": "description": "NIA - Your personal AI assistant in Hindi and English",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
